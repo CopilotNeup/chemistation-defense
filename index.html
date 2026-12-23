@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChemiStation | Stoichiometry Lab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="assets/audio.js" defer></script>
+  <script src="sound.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main id="game">
+    <!-- The two topics enter different parts of the same 13-step lesson. -->
+    <section id="menu" aria-label="Main menu">
+      <h1>ChemiStation</h1>
+      <p class="subtitle">STOICHIOMETRY LAB</p>
+      <p class="welcome">Welcome to CehmiStation! This is an interactive website where you can learn and improve your Stoichiometry Comprehension and solving skills! :)</p>
+      <label for="name">Name</label>
+      <input id="name" autocomplete="off" spellcheck="false" maxlength="40">
+      <label for="section">SECTION</label>
+      <input id="section" autocomplete="off" spellcheck="false" maxlength="30">
+      <h2>Choose a topic you want to learn</h2>
+      <a href="#ratio" class="topic ratio">Mole ConverTion</a>
+      <a href="#mass-mole" class="topic mass-mole">Mass-Mole</a>
+    </section>
+
+    <!-- Keep the selected topic and its return link together. -->
+    <section id="modes" aria-label="Choose a topic and mode" hidden>
+      <h2>Choose a topic you want to learn</h2>
+      <h3 id="selected-topic" class="topic" tabindex="-1">Mole Ratio</h3>
+      <div id="mode-panel" class="panel">
+        <p id="description">Learn how to convert grams to moles and use the mole ratio to find how much of another substance you need!</p>
+        <a id="lesson-mode" href="#ratio/1">Lesson</a>
+        <button id="puzzle" aria-disabled="true" aria-describedby="lock-hint">Puzzle</button>
+        <button id="practice" aria-disabled="true" aria-describedby="lock-hint">Practice Mode</button>
+        <span id="lock-hint" role="tooltip" hidden>Finish the lesson first.</span>
+      </div>
+      <div id="hint" class="panel"><p>Find the mole ratio of HCl to Al!</p></div>
+      <a id="home" href="#">BACK</a>
+    </section>
+
+    <!-- Each NEXT click fills the same lesson panel with the following step. -->
+    <section id="lesson" aria-labelledby="topic-title" hidden>
+      <h2 id="topic-title" class="topic" tabindex="-1"></h2>
+      <div id="progress"></div>
+      <div class="panel" id="work" aria-live="polite"></div>
+      <a id="previous" href="#ratio">BACK</a>
+      <button id="states" aria-controls="work" hidden>Hide states</button>
+      <a id="next" href="#ratio">NEXT</a>
+    </section>
+  </main>
+
+  <!-- The lesson reuses these small experiments. Only the active one appears. -->
+  <template id="scale-lab">
+    <div class="bench">
+      <div class="scale">
+        <svg viewBox="0 0 104 68" aria-hidden="true" shape-rendering="crispEdges">
+          <ellipse cx="52" cy="64" rx="50" ry="3" fill="#9bd5ef"/>
+          <path fill="#102878" d="M12 62h13v5H12zm67 0h13v5H79zM42 31h20v10H42z"/>
+          <path fill="#497bc8" d="M46 32h12v8H46z"/>
+          <path fill="#102878" d="M15 26h74v6h-4v3H19v-3h-4z"/>
+          <path fill="#fff" d="M17 28h70v2H17z"/><path fill="#6599df" d="M21 30h62v3H21z"/>
+          <path fill="#102878" d="M12 37h80v4h4v4h4v17h-4v2H8v-2H4V45h4v-4h4z"/>
+          <path fill="#4888d2" d="M14 39h76v4h4v4h4v13h-4v2H10v-2H6V47h4v-4h4z"/>
+          <path fill="#fbfeff" d="M14 39h76v4h4v4h4v9H6v-9h4v-4h4z"/>
+          <path fill="#9fc9ff" d="M10 45h84v2H10zM6 50h92v8H6z"/>
+          <path fill="#102878" d="M12 44h62v15H12zM80 44h11v7H80zm0 10h11v5H80z"/>
+          <path fill="#ffbf40" d="M82 46h7v3h-7z"/><path fill="#19d5be" d="M82 55h7v2h-7z"/>
+          <g id="sample" stroke="#112263" stroke-width="1.4">
+            <path fill="var(--dark)" d="M29 17h47v9H29z"/>
+            <path fill="var(--mid)" d="M29 17l7-7h42l-6 7zM72 17l6-7v9l-6 7z"/>
+            <path fill="var(--mid)" d="M29 17h21v9H29zM50 17h22v9H50z"/>
+            <path fill="var(--light)" d="M39 10l7-7h24l-7 7z"/>
+            <path fill="var(--dark)" d="M63 10l7-7v9l-7 7z"/>
+            <path fill="var(--mid)" d="M39 10h24v9H39z"/>
+            <path stroke="var(--light)" stroke-width="2" d="M41 12h17M31 19h6m16 2h11"/>
+          </g>
+          <path fill="#ffbd21" d="M15 7h2v4h4v2h-4v4h-2v-4h-4v-2h4zm70 9h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/>
+        </svg>
+        <output id="weight"></output>
+      </div>
+      <div id="samples" aria-label="Choose a sample" role="group">
+        <button>Cu</button><button>C</button><button>Al</button>
+      </div>
+    </div>
+    <div class="explanation">
+      <h3>What's a mole?</h3>
+      <p>A mole (mol) is a way to count particles.</p>
+      <p class="count">1 mol of <b id="symbol"></b> contains<br>6.022 × 10<sup>23</sup> atoms.</p>
+      <p class="tip">Click to switch samples; check what changes!</p>
+    </div>
+  </template>
+
+  <template id="ratio-lab">
+    <h3>What's a mole ratio?</h3>
+    <p>It compares the moles of two substances.<br>Move the slider! Each block is 1 mole.</p>
+    <div class="meters">
+      <div><output id="al-count"></output><div id="al-blocks" class="blocks"></div></div>
+      <span class="pair">reacts with</span>
+      <div><output id="hcl-count"></output><div id="hcl-blocks" class="blocks"></div></div>
+    </div>
+    <div class="slider">
+      <input id="amount" type="range" min="0" max="2" value="1" step="1" aria-label="Moles of aluminum">
+      <div aria-hidden="true"><span>0 mol Al</span><span>1 mol Al</span><span>2 mol Al</span></div>
+    </div>
+  </template>
+</body>
+</html>
